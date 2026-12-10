@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Unsupported Warning Dismiss",
+        "description": "Automatically ignore Supervisor unsupported-system repair warnings. This does not fix the underlying issues or restore support."
+      }
+    },
+    "abort": {
+      "already_configured": "This integration is already configured."
+    }
+  }
+}
