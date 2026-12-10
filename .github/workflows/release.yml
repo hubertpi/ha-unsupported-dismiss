@@ -1,0 +1,36 @@
+name: Publish integration release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'custom_components/unsupported_dismiss/manifest.json'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-integration-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish manifest version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(gh api "repos/$GH_REPO/contents/custom_components/unsupported_dismiss/manifest.json?ref=$COMMIT" --jq '.content' | base64 -d | jq -r '.version')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if gh release view "$version" --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo "Release $version already exists"
+          else
+            gh release create "$version" --repo "$GH_REPO" --target "$COMMIT" --title "$version" --generate-notes
+          fi
